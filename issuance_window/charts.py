@@ -281,3 +281,81 @@ def current_chart(
     fig.savefig(out)
     plt.close(fig)
     return out
+
+
+def outcome_chart(
+    frame: pd.DataFrame,
+    result,
+    path: Path | None = None,
+) -> Path:
+    """The pre-registered outcome test: two scatters, side by side.
+
+    Two panels rather than one because the finding *is* the comparison. The
+    persistence measure was the hypothesis and the shut share was the control,
+    and putting them next to each other at the same scale is the only honest way
+    to show that the control did at least as well.
+
+    No regression line is drawn. The test was Spearman on ranks, and a fitted
+    straight line would imply a linear claim the spec never made.
+    """
+    _style()
+    figure, axes = plt.subplots(1, 2, figsize=(11.5, 5.0), sharey=True)
+    outcome = frame["yoy_log_issuance"]
+
+    panels = (
+        ("longest_shut_run", "Longest run of shut days in the quarter",
+         f"Persistence (the hypothesis)\nSpearman {result.persistence_corr:+.3f}",
+         SERIES[0]),
+        ("shut_share", "Share of the quarter's days shut",
+         f"Shut share (the control)\nSpearman {result.share_corr:+.3f}",
+         SERIES[1]),
+    )
+
+    for ax, (column, xlabel, title, colour) in zip(axes, panels):
+        ax.axhline(0.0, color=GRID, linewidth=1.0, zorder=1)
+        ax.scatter(
+            frame[column], outcome,
+            s=26, facecolor=colour, edgecolor=SURFACE, linewidth=0.8,
+            alpha=0.85, zorder=3,
+        )
+        for quarter, note in (("2020Q2", "2020 Q2"), ("2022Q3", "2022 Q3")):
+            if quarter in frame.index:
+                row = frame.loc[quarter]
+                ax.scatter(
+                    row[column], row["yoy_log_issuance"],
+                    s=92, facecolor="none", edgecolor=TEXT_PRIMARY,
+                    linewidth=1.4, zorder=4,
+                )
+                ax.annotate(
+                    note,
+                    (row[column], row["yoy_log_issuance"]),
+                    textcoords="offset points", xytext=(9, -3),
+                    fontsize=9, color=TEXT_PRIMARY, zorder=5,
+                )
+        ax.set_title(title, fontsize=11, color=TEXT_PRIMARY, loc="left")
+        ax.set_xlabel(xlabel, fontsize=9.5, color=TEXT_SECONDARY)
+        ax.grid(True, linewidth=0.6, color=GRID)
+
+    axes[0].set_ylabel(
+        "EM gross USD issuance, year-on-year change in logs",
+        fontsize=9.5, color=TEXT_SECONDARY,
+    )
+    figure.suptitle(
+        f"A shut window and what issuers did next — {result.quarters} quarters, 1991–2026",
+        fontsize=13, color=TEXT_PRIMARY, x=0.012, ha="left",
+    )
+    figure.text(
+        0.012, 0.015,
+        "Both measures carry the same information: the persistence refinement was "
+        "pre-registered and did not earn its keep.\n"
+        "Circled: the two quarters that prompted the hypothesis. Outcome is BIS "
+        "international debt securities, gross issues, developing countries.",
+        fontsize=8.5, color=TEXT_SECONDARY, ha="left", va="bottom",
+    )
+    figure.tight_layout(rect=(0, 0.075, 1, 0.94))
+
+    destination = OUTPUT_DIR / "outcome.png" if path is None else path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(destination, dpi=170)
+    plt.close(figure)
+    return destination

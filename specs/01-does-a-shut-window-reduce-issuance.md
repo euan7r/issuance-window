@@ -14,7 +14,24 @@ seven quarters of the outcome series:
     2020-Q2 126,792    2022-Q4  41,752
                        2023-Q1  67,304
 
-and the range of the last two years (roughly 95,000-142,000). Nothing else: no
+**Correction, same day.** Those figures are wrong, and the error is worth recording
+rather than quietly fixing. They came from an exploratory pull that left the maturity
+dimension unpinned and happened to return the long-term-only bucket
+(`ISSUE_OR_MAT=K`). The series this study actually uses is all maturities
+(`ISSUE_OR_MAT=A`), where the same quarters read:
+
+    2019-Q4  89,636    2022-Q2  52,285
+    2020-Q1  98,103    2022-Q3  40,521
+    2020-Q2 131,216    2022-Q4  48,596
+                       2023-Q1  73,938
+
+The pattern that prompted the hypothesis survives unchanged - 2020-Q2 is still a
+high, 2022-Q3 is still the trough - so the spec below stands as written. But the
+numbers quoted above were a different aggregate from the one being tested, and
+anyone reading this should know I made that mistake before trusting the rest.
+
+The range of the last two years was also seen (roughly 110,000-153,000 on the
+corrected basis). Nothing else: no
 value before 2019, no year-on-year change, and no comparison of any kind against
 the score.
 

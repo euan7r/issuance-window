@@ -137,6 +137,70 @@ Three things in that chart are worth more than the table:
 
 ---
 
+## Does a shut window actually reduce issuance?
+
+Everything above describes conditions. It never checks whether anyone cared. So
+this part tests the score against an outcome: **BIS international debt
+securities, gross issues, developing countries** — free, quarterly, 1968 Q2
+onward. Gross, because a syndicate desk is paid for deals priced, not for the
+stock outstanding net of redemptions.
+
+The grading rule was written and committed before the test ran, in
+[`specs/01-does-a-shut-window-reduce-issuance.md`](specs/01-does-a-shut-window-reduce-issuance.md),
+including the four conditions that would count as failure. It also records that
+I had already seen seven quarters of the outcome data, and that those seven are
+what suggested the hypothesis — so they are illustration, not evidence. It
+carries a same-day correction too: my first pull of those seven quarters silently
+returned a long-term-only maturity bucket, and the corrected figures are in the
+spec beside the originals.
+
+**The hypothesis.** A window that shuts and *stays* shut costs issuance. One
+that shuts violently and reopens inside the quarter does not, because the
+postponed supply prices in the same quarter and lands in the same bucket. So the
+primary measure was the longest run of consecutive shut days, with the plain
+share of shut days as the control.
+
+**The result, over 143 quarters from 1991 Q1:**
+
+| measure | Spearman vs year-on-year log issuance |
+|---|---|
+| Longest shut run in the quarter — *the hypothesis* | **−0.325** |
+| Share of the quarter's days shut — *the control* | **−0.346** |
+| Median score in the quarter | +0.227 |
+
+![The outcome test](output/outcome.png)
+
+**The hypothesis failed, and the spec says to report that rather than reframe
+it.** Persistence had to beat the control by more than 0.05 to be worth
+claiming. It did not beat it at all: the plain share of shut days is marginally
+*better*. Knowing how the shut days were arranged within a quarter adds nothing
+over knowing how many there were. The chart shows why more bluntly than the
+number does — 2022 Q3 is the seventh-worst quarter of 143 for issuance, and its
+longest shut run was four days.
+
+**What did survive is the simpler claim.** The score carries real information
+about what issuers went on to do: around −0.33 either way, over 143 quarters,
+with the pre-registered sign. And the descriptive split is wide — the 37
+quarters with a shut run of ten days or more saw median year-on-year issuance of
+−0.193 in logs, about −18%, against +0.178, about +19%, for the other 106. The
+split is real; it just does not need the word "run" in it, because the share of
+shut days sorts the quarters the same way.
+
+**The 2020 case is the one to understand.** March 2020 is the most shut this
+score has ever been, and 2020 Q2 was the *largest* quarter of EM issuance in the
+series up to that date — $131.2bn against a previous high of $108.8bn in 2017
+Q2. Both are true. The window slammed shut for three weeks,
+central banks reopened it, and the catch-up supply landed in the same quarterly
+bucket as the freeze. A quarterly outcome cannot see a window that opens and
+shuts inside one, and `FREQ=M` returns nothing for this dataflow, so there is no
+monthly version to escape into.
+
+Treat the correlations as weak evidence, not a result: the four-quarter
+transform overlaps, so 143 quarters contain far fewer independent observations
+than the count suggests. No p-value is claimed, and none should be.
+
+---
+
 ## What this is not
 
 The main risk in a project like this is a score that looks clever and is really
@@ -160,12 +224,16 @@ a repackaged spread chart. Measured, over the periods each run covers:
 - **It measures whether you can execute, not whether you should borrow.** The
   10y is at 5.01%. An issuer's all-in coupon is the thing that actually hurts,
   and the score says nothing about it.
-- **It has never been checked against a single deal.** New issue premium,
-  books, pulled deals and postponed mandates live in Bloomberg, IFR and
-  Dealogic, none of which is free. Every validation here is against *market
-  conditions* and what a desk would have said about them, which is weaker
-  evidence than against what actually priced. That gap is the honest limit of
-  what free data buys, and the obvious next step if deal data were available.
+- **It has never been checked against a single deal.** The outcome test above
+  reaches issuance *volume*, which is real but coarse. New issue premium, books,
+  pulled deals and postponed mandates live in Bloomberg, IFR and Dealogic, none
+  of which is free. Concession is the variable a syndicate desk actually
+  optimises, and nothing here touches it. That gap is the honest limit of what
+  free data buys.
+- **The outcome is quarterly and the score is daily.** 2020 Q2 is the proof that
+  this matters: a three-week freeze and a record quarter sit in the same bucket.
+  The BIS dataflow has no monthly frequency, so this is a limit of the data, not
+  a choice.
 - **The EM input set is three years long.** The ICE BofA indices on FRED are
   capped at a rolling three-year window by licence. That is why there are two
   runs at all, and why the long one uses Moody's Baa-over-Treasuries, which is
@@ -182,6 +250,7 @@ a repackaged spread chart. Measured, over the periods each run covers:
 pip install -r requirements.txt
 python run.py                 # uses the cache if it is under 12 hours old
 python run.py --refresh       # re-download everything from FRED
+python run_outcome.py         # the pre-registered outcome test, graded
 python -m pytest tests                   # offline tests
 python -m pytest tests --run-network     # also verifies every series ID is live
 ```
@@ -214,4 +283,4 @@ it — so adding it would have made the two runs incomparable.
 **Layout.** `issuance_window/fred.py` fetch and cache · `series.py` the series
 and what each is for · `score.py` the components · `episodes.py` the episode
 windows and the rule for choosing them · `charts.py` the figures ·
-`run.py` the entry point · `tests/` the data layer and the score.
+`bis.py` the BIS issuance client · `outcomes.py` the pre-registered outcome test · `run.py` and `run_outcome.py` the two entry points · `specs/` the grading rules, committed before each test ran · `tests/` the data layers, the score and the outcome test.
