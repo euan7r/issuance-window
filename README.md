@@ -64,6 +64,30 @@ long-history series. They disagree, and the reason is below.
 
 ---
 
+## Every test, and how it went
+
+Each row is a question, the bar that was written down before the test ran, and
+what came back. The specs are in [`specs/`](specs/), each committed in its own
+commit before the corresponding result.
+
+| What was tested | What I expected | The bar, fixed beforehand | What came back | |
+|---|---|---|---|---|
+| **Six historical episodes** — does the score call the shutdowns a desk would recognise? | all six land in the expected regime | windows bounded by dated public events, chosen before the score was run over them | all six, though two by under 1.5 points and the table says which | **survived** |
+| **Spec 01a** — do shut days track what issuers actually did? | fewer deals when the score says shut | correlation negative and beyond 0.15, over 100+ quarters | **−0.35** over 143 quarters, 1991–2026 | **survived** |
+| **Spec 01b** — does it matter *how long* the window stays shut? | persistence beats a plain count of shut days | persistence to win by more than 0.05 | −0.325 against the count's −0.346, so it lost outright | **null** |
+| **Spec 02** — do the same credits lose access first every time? | a stable pecking order across eras | +0.30 between 1991–2008 and 2009–2026 | **+0.074** across 40 countries, and −0.338 among the 15 where the measure is meaningful | **null** |
+| **Spec 03** — do issuers switch currency when the dollar shuts? | the dollar share falls, issuers go elsewhere | −0.20, with the opposite story named in advance | **−0.020**. 69.9% dollar share when shut against 71.0% otherwise | **null** |
+
+Four things built on top of one score, and one and a half of them worked. The
+score describes conditions and tracks aggregate issuance. Every refinement of
+that idea — timing, cross-section, currency — added nothing measurable.
+
+That pattern is worth more than the individual numbers. It says the useful
+signal here is coarse: *the market is difficult, and less will get done.*
+Anything finer than that, on this data, is noise dressed as insight.
+
+---
+
 ## The score
 
 | Component | What it measures | Why a desk cares |
