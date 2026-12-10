@@ -11,7 +11,45 @@ line of it.
 
 ```
 python run.py          # fetch, score, check against history, draw the charts
+python run_outcome.py  # test the score against what issuers actually did
+python run_cross_section.py   # and whether it shuts in the same order every time
 ```
+
+---
+
+## What it found
+
+**It describes history the way a desk would have.** Six episodes, each bounded by
+a dated public event fixed before the score was run over it, and the score lands
+in the expected regime in all six. Two of the six are coin tosses and the table
+says which. The sharpest is March 2023: 81 on the 8th, 30 on the 10th with SVB
+closed, 21 by the 15th, back to 76 by month end.
+
+**And the call lines up with what issuers then did.** Against BIS gross USD
+issuance by developing countries, over 143 quarters from 1991, the share of a
+quarter's days scored shut correlates **−0.35** with year-on-year issuance. The
+37 quarters with a shut run of ten days or more saw median issuance about **−18%**
+year on year, against **+19%** for the other 106.
+
+**One pre-registered hypothesis failed, and is reported as a failure.** I expected
+*persistence* to matter — that a window which stays shut costs issuance while a
+brief violent one does not. It did not beat the plain count of shut days, and the
+spec written beforehand said to report that rather than reframe it.
+
+**There is no stable pecking order of who loses access.** The obvious next
+intuition — that weaker credits lose the window first and get it back last, in
+much the same order each time — does not survive. Across 40 EM countries the
+ordering of who suffers most in a shut window barely repeats between 1991–2008
+and 2009–2026, and among the 15 where the measure is meaningful it reverses.
+Also pre-registered, also reported as a failure.
+
+**What it cannot do** is see a window that opens and shuts inside a quarter. March
+2020 is the most shut this score has ever been and 2020 Q2 was the largest quarter
+of EM issuance to that date. Both are true, and the data has no monthly frequency
+to escape into.
+
+**Today, 8 December 2026:** 31.6, shut, on the EM series; 52.0, selective, on the
+long-history series. They disagree, and the reason is below.
 
 ---
 
@@ -170,21 +208,20 @@ share of shut days as the control.
 
 ![The outcome test](output/outcome.png)
 
-**The hypothesis failed, and the spec says to report that rather than reframe
-it.** Persistence had to beat the control by more than 0.05 to be worth
-claiming. It did not beat it at all: the plain share of shut days is marginally
-*better*. Knowing how the shut days were arranged within a quarter adds nothing
-over knowing how many there were. The chart shows why more bluntly than the
-number does — 2022 Q3 is the seventh-worst quarter of 143 for issuance, and its
-longest shut run was four days.
+**The simple claim survived.** The score carries real information about what
+issuers went on to do: around −0.33 either way, over 143 quarters, with the
+pre-registered sign. The descriptive split is wide — the 37 quarters with a shut
+run of ten days or more saw median year-on-year issuance of −0.193 in logs, about
+−18%, against +0.178, about +19%, for the other 106.
 
-**What did survive is the simpler claim.** The score carries real information
-about what issuers went on to do: around −0.33 either way, over 143 quarters,
-with the pre-registered sign. And the descriptive split is wide — the 37
-quarters with a shut run of ten days or more saw median year-on-year issuance of
-−0.193 in logs, about −18%, against +0.178, about +19%, for the other 106. The
-split is real; it just does not need the word "run" in it, because the share of
-shut days sorts the quarters the same way.
+**The refinement did not.** Persistence had to beat the control by more than 0.05
+to be worth claiming, and it did not beat it at all: the plain share of shut days
+is marginally *better*. Knowing how the shut days were arranged within a quarter
+adds nothing over knowing how many there were. The split above is real, it just
+does not need the word "run" in it. The chart shows this more bluntly than the
+number does — 2022 Q3 is the seventh-worst quarter of 143 for issuance, and its
+longest shut run was four days. The spec written beforehand said to report this
+as a failure rather than reframe it, so that is what this is.
 
 **The 2020 case is the one to understand.** March 2020 is the most shut this
 score has ever been, and 2020 Q2 was the *largest* quarter of EM issuance in the
@@ -198,6 +235,60 @@ monthly version to escape into.
 Treat the correlations as weak evidence, not a result: the four-quarter
 transform overlaps, so 143 quarters contain far fewer independent observations
 than the count suggests. No p-value is claimed, and none should be.
+
+---
+
+## Does the window shut in the same order every time?
+
+The aggregate test above hides the question a desk actually asks when the tape
+turns: not whether the market is shut, but **who it is shut for**. A Gulf
+sovereign and a frontier credit do not lose access at the same moment, and the
+useful version of that is whether the ordering is *stable* — a property of the
+credits rather than of one particular crisis.
+
+Pre-registered in
+[`specs/02-does-the-window-shut-in-a-repeatable-order.md`](specs/02-does-the-window-shut-in-a-repeatable-order.md).
+The question as asked was about timing — whether some countries reopen later.
+Quarterly data cannot see that, and the spec says so rather than pretending
+otherwise, so what is tested is the ordering of severity.
+
+Each country gets a sensitivity in each era: how much less it issues in the
+third of quarters the score calls most shut, against its own baseline in that
+era. Then the test is simply whether the two eras agree.
+
+![The cross-section test](output/cross_section.png)
+
+| | |
+|---|---|
+| Countries passing the screen | 40 |
+| Shut-heavy quarters, 1991–2008 / 2009–2026 | 25 / 24 |
+| **Repeatability of the ordering (Spearman)** | **+0.074** — the spec needed +0.30 |
+| Worst quartile in both eras | Oman, Türkiye |
+
+**It failed, and it is a more interesting failure than the last one.** The
+ordering does not carry across. Two countries land in the worst quartile twice,
+which is roughly what chance gives with 40 names. And the null is not an
+artefact of the sparse issuers: 20 of the 40 issue too rarely for a median to
+mean anything, and restricting to the 15 that came to market in at least half of
+both eras gives **−0.338** — the ordering *reverses*. That cut is post hoc, n is
+15, and the spec labels it as a diagnostic rather than evidence. But it points
+the same way.
+
+Read plainly: the five credits punished hardest before 2008 were Türkiye,
+Indonesia, India, China and Russia. After 2008 only Türkiye is still in the
+worst quartile; Indonesia and Russia turn positive, meaning they issued *more*
+in the shut quarters than their own baseline. Which EM borrowers lose the window
+is largely a property of *that* shutdown, not a standing hierarchy you can write
+down in advance. For a desk that is a real finding, and
+it argues against the kind of static tiering a pitch deck likes to show.
+
+**One correction, recorded rather than hidden.** The first implementation
+dropped quarters where a country did not issue, which contradicts the spec —
+it says a silent quarter *is* the signal, and BIS omits those quarters rather
+than writing a zero, so over half the panel was being discarded. Fixed to read
+silence as zero from each country's first issue onward. Both numbers are in the
+spec: +0.119 with the bug, +0.074 without. The correction made the result
+slightly worse, which is the direction that should reassure you.
 
 ---
 
@@ -251,6 +342,7 @@ pip install -r requirements.txt
 python run.py                 # uses the cache if it is under 12 hours old
 python run.py --refresh       # re-download everything from FRED
 python run_outcome.py         # the pre-registered outcome test, graded
+python run_cross_section.py   # the pre-registered cross-section test, graded
 python -m pytest tests                   # offline tests
 python -m pytest tests --run-network     # also verifies every series ID is live
 ```
@@ -283,4 +375,4 @@ it — so adding it would have made the two runs incomparable.
 **Layout.** `issuance_window/fred.py` fetch and cache · `series.py` the series
 and what each is for · `score.py` the components · `episodes.py` the episode
 windows and the rule for choosing them · `charts.py` the figures ·
-`bis.py` the BIS issuance client · `outcomes.py` the pre-registered outcome test · `run.py` and `run_outcome.py` the two entry points · `specs/` the grading rules, committed before each test ran · `tests/` the data layers, the score and the outcome test.
+`bis.py` the BIS issuance client · `outcomes.py` and `cross_section.py` the two pre-registered tests · `run.py`, `run_outcome.py` and `run_cross_section.py` the entry points · `specs/` the grading rules, committed before each test ran · `tests/` the data layers, the score and the outcome test.

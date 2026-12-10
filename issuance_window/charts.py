@@ -359,3 +359,71 @@ def outcome_chart(
     figure.savefig(destination, dpi=170)
     plt.close(figure)
     return destination
+
+
+def cross_section_chart(table, result, path: Path | None = None) -> Path:
+    """Sensitivity in the first era against the second. One point per country.
+
+    A null result needs a chart that makes the absence legible, so the diagonal
+    a repeatable ordering would have produced is drawn as a reference and the
+    points are left to miss it. Countries where the measure is degenerate are
+    drawn hollow, because including them without saying so would overstate how
+    much the panel actually knows.
+    """
+    _style()
+    figure, ax = plt.subplots(figsize=(8.6, 7.0))
+
+    frequent = set(result.frequent)
+    for code, row in table.iterrows():
+        dense = code in frequent
+        ax.scatter(
+            row["h1"], row["h2"],
+            s=78 if dense else 54,
+            facecolor=SERIES[0] if dense else "none",
+            edgecolor=SERIES[0] if dense else TEXT_SECONDARY,
+            linewidth=1.0, alpha=0.9 if dense else 0.6, zorder=3,
+        )
+        if dense:
+            ax.annotate(
+                code, (row["h1"], row["h2"]),
+                textcoords="offset points", xytext=(7, 3),
+                fontsize=8.5, color=TEXT_PRIMARY, zorder=4,
+            )
+
+    low = float(min(table["h1"].min(), table["h2"].min())) - 0.6
+    high = float(max(table["h1"].max(), table["h2"].max())) + 0.6
+    ax.plot([low, high], [low, high], color=GRID, linewidth=1.4, zorder=1)
+    ax.annotate(
+        "where a repeatable ordering would sit",
+        (high, high), textcoords="offset points", xytext=(-8, -16),
+        fontsize=8.5, color=TEXT_SECONDARY, ha="right", zorder=2,
+    )
+    ax.axhline(0, color=GRID, linewidth=0.8, zorder=1)
+    ax.axvline(0, color=GRID, linewidth=0.8, zorder=1)
+    ax.set_xlim(low, high)
+    ax.set_ylim(low, high)
+
+    ax.set_xlabel("Sensitivity to a shut window, 1991–2008", fontsize=9.5, color=TEXT_SECONDARY)
+    ax.set_ylabel("Sensitivity to a shut window, 2009–2026", fontsize=9.5, color=TEXT_SECONDARY)
+    ax.set_title(
+        "Which EM credits lose access when the window shuts — and whether it repeats",
+        fontsize=12.5, color=TEXT_PRIMARY, loc="left",
+    )
+    ax.grid(True, linewidth=0.6, color=GRID)
+
+    figure.text(
+        0.012, 0.015,
+        f"Pre-registered test: Spearman {result.repeatability:+.3f} across all "
+        f"{result.countries} countries, against the +0.30 required. No stable ordering.\n"
+        f"Filled and labelled: the {len(result.frequent)} countries that issued in at least "
+        f"half of both eras, where the measure is meaningful ({result.repeatability_frequent:+.3f}, "
+        "post hoc). Hollow: the rest.",
+        fontsize=8.5, color=TEXT_SECONDARY, ha="left", va="bottom",
+    )
+    figure.tight_layout(rect=(0, 0.085, 1, 1))
+
+    destination = OUTPUT_DIR / "cross_section.png" if path is None else path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(destination, dpi=170)
+    plt.close(figure)
+    return destination

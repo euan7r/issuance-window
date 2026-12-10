@@ -97,3 +97,40 @@ shut window may be paying dearly for it, and concession is not in this data.
 Issuance is by residence of the issuer and includes corporates and banks, not
 just the sovereign. And with roughly 25 countries and two halves there are few
 independent observations; no p-value is claimed.
+
+---
+
+## Implementation note, added after the first run (2026-12-10)
+
+Recorded here rather than fixed quietly, because it changed a number.
+
+The first implementation left a quarter with no issuance as missing and so
+dropped it from the medians. That contradicts this spec, which says in the
+measure section that a quarter with no issuance "is the signal, not a missing
+value" and chooses `log1p` precisely so that a zero can be kept. BIS writes an
+explicit zero only 18 times in this panel and otherwise omits the quarter, so
+over half the cells were being discarded.
+
+The fix fills silence with zero, from each country's first observed issuance
+onward. Both results are reported, so nobody has to take my word for which way
+the correction cut:
+
+    dropping silent quarters (the bug)   repeatability +0.119, 24 countries
+    silence as zero (what the spec says) repeatability +0.074, 40 countries
+
+Both are below the +0.30 the spec required, so the verdict is unchanged. The
+correction made the result slightly worse, not better.
+
+## Post-hoc diagnostic, declared
+
+The pre-registered test having failed, one further cut was made to find out
+whether the null was about the world or about the statistic: 20 of the 40
+countries issue so rarely that their median is zero in both groups and their
+sensitivity is exactly zero, which carries no information and dilutes the rank
+correlation.
+
+Restricting to the 15 countries that issued in at least half the quarters of
+both halves gives **-0.338**. This is post hoc, n is 15, and no threshold for it
+was fixed in advance. It is reported because it points the same way as the
+pre-registered test and rules out the degenerate cases as the explanation - not
+as evidence in its own right.

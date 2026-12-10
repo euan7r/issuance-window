@@ -7,6 +7,7 @@ __pycache__/
 # The charts and the episode table are committed, because the README cites them.
 output/score_*.csv
 output/outcome.csv
+output/cross_section.csv
 
 # Secrets. A FRED API key is optional; the open CSV endpoint needs none.
 .env
