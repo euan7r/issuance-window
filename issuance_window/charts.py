@@ -427,3 +427,65 @@ def cross_section_chart(table, result, path: Path | None = None) -> Path:
     figure.savefig(destination, dpi=170)
     plt.close(figure)
     return destination
+
+
+def currency_chart(window, result, path: Path | None = None) -> Path:
+    """The dollar share through every shut window since 1991.
+
+    A flat line is the finding, so the chart's job is to make the flatness
+    legible against the shaded quarters where the window was most shut. The
+    mean in each group is drawn as a rule, because a one-point gap is easier to
+    disbelieve when you can see the two rules almost touching.
+    """
+    _style()
+    figure, ax = plt.subplots(figsize=(11.5, 5.2))
+
+    index = window.index.to_timestamp()
+    shut = window["shut_share"] >= window["shut_share"].quantile(2.0 / 3.0)
+
+    first = True
+    for period, is_shut in zip(window.index, shut):
+        if not is_shut:
+            continue
+        start = period.to_timestamp()
+        end = (period + 1).to_timestamp()
+        ax.axvspan(
+            start, end, color=STATUS["shut"], alpha=0.13, linewidth=0,
+            label="quarters the score called most shut" if first else None,
+        )
+        first = False
+
+    ax.plot(index, 100 * window["usd_share"], color=SERIES[0], linewidth=1.8,
+            label="dollar share of EM international issuance", zorder=3)
+    ax.axhline(100 * result.share_when_shut, color=STATUS["shut"], linewidth=1.3,
+               linestyle="--", zorder=2,
+               label=f"mean when shut, {100*result.share_when_shut:.1f}%")
+    ax.axhline(100 * result.share_otherwise, color=TEXT_SECONDARY, linewidth=1.3,
+               linestyle=":", zorder=2,
+               label=f"mean otherwise, {100*result.share_otherwise:.1f}%")
+
+    ax.set_ylabel("Dollar share of gross issuance, %", fontsize=9.5, color=TEXT_SECONDARY)
+    ax.set_ylim(0, 100)
+    ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(ax.xaxis.get_major_locator()))
+    ax.grid(True, linewidth=0.6, color=GRID)
+    ax.set_title(
+        "Issuers do not switch currency when the dollar window shuts",
+        fontsize=12.5, color=TEXT_PRIMARY, loc="left",
+    )
+    ax.legend(frameon=False, fontsize=8.5, loc="lower left", ncol=2)
+
+    figure.text(
+        0.012, 0.015,
+        f"Spearman {result.correlation:+.3f} over {result.quarters} quarters against the "
+        f"−0.20 the spec required: no usable relationship either way.\n"
+        "International issuance only — a switch into the borrower's onshore market would "
+        "not appear here, and that is the most likely reason for the null.",
+        fontsize=8.5, color=TEXT_SECONDARY, ha="left", va="bottom",
+    )
+    figure.tight_layout(rect=(0, 0.085, 1, 1))
+
+    destination = OUTPUT_DIR / "currency.png" if path is None else path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(destination, dpi=170)
+    plt.close(figure)
+    return destination

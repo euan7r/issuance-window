@@ -13,6 +13,7 @@ line of it.
 python run.py          # fetch, score, check against history, draw the charts
 python run_outcome.py  # test the score against what issuers actually did
 python run_cross_section.py   # and whether it shuts in the same order every time
+python run_currency.py        # and whether issuers switch currency instead
 ```
 
 ---
@@ -42,6 +43,13 @@ much the same order each time — does not survive. Across 40 EM countries the
 ordering of who suffers most in a shut window barely repeats between 1991–2008
 and 2009–2026, and among the 15 where the measure is meaningful it reverses.
 Also pre-registered, also reported as a failure.
+
+**And issuers do not switch currency when the dollar window shuts.** The desk's
+standard advice — go in euros, go in local — does not show up in the data: the
+dollar share of EM international issuance is 69.9% in the most shut quarters
+against 71.0% in the rest, a correlation of −0.02 over 143 quarters. Pre-registered,
+with the opposite hypothesis named in advance so a reversal could not be dressed
+up afterwards. Neither happened.
 
 **What it cannot do** is see a window that opens and shuts inside a quarter. March
 2020 is the most shut this score has ever been and 2020 Q2 was the largest quarter
@@ -292,6 +300,45 @@ slightly worse, which is the direction that should reassure you.
 
 ---
 
+## When the dollar shuts, do issuers go elsewhere?
+
+The third pre-registered test, and the fairest of them: unlike the first two,
+nothing about this data had been looked at beyond confirming the two series
+exist and are long. Spec:
+[`specs/03-does-a-shut-dollar-window-push-issuers-into-other-currencies.md`](specs/03-does-a-shut-dollar-window-push-issuers-into-other-currencies.md).
+
+A syndicate desk's advice when the dollar market is difficult is not only
+"wait". It is sometimes "go in euros", or "do it in local currency". So the
+dollar share of EM international issuance should fall in the quarters the score
+calls shut. The opposite story — that in stress only the dollar market still
+functions, so its share *rises* — was named in the spec in advance, precisely so
+that a reversal could be reported as the hypothesis being wrong rather than
+quietly recast as a discovery.
+
+![The currency test](output/currency.png)
+
+| | |
+|---|---|
+| Quarters | 143, 1991 Q1 – 2026 Q3 |
+| **Spearman, shut share vs dollar share** | **−0.020** — substitution needed −0.20 |
+| Mean dollar share, most shut quarters | 69.9% |
+| Mean dollar share, the rest | 71.0% |
+
+**Neither story is true. Nothing happens.** A 1.1 point gap on a share that
+swings between 35% and 95% quarter to quarter is indistinguishable from noise.
+When the window shuts, EM issuance does not rotate across currencies — it just
+stops, in roughly the proportions it was already running at.
+
+The spec named the likely reason before the answer was known, and it still looks
+like the right one: these are *international* debt securities. A borrower driven
+out of the dollar market and into its own onshore market disappears from this
+dataset entirely rather than showing up as a currency switch. So the honest
+reading is narrower than the headline — "issuers do not rotate between
+international currencies", not "issuers have nowhere to go". Testing the real
+version needs domestic issuance data, which is where this would go next.
+
+---
+
 ## What this is not
 
 The main risk in a project like this is a score that looks clever and is really
@@ -343,6 +390,7 @@ python run.py                 # uses the cache if it is under 12 hours old
 python run.py --refresh       # re-download everything from FRED
 python run_outcome.py         # the pre-registered outcome test, graded
 python run_cross_section.py   # the pre-registered cross-section test, graded
+python run_currency.py        # the pre-registered currency test, graded
 python -m pytest tests                   # offline tests
 python -m pytest tests --run-network     # also verifies every series ID is live
 ```
@@ -375,4 +423,4 @@ it — so adding it would have made the two runs incomparable.
 **Layout.** `issuance_window/fred.py` fetch and cache · `series.py` the series
 and what each is for · `score.py` the components · `episodes.py` the episode
 windows and the rule for choosing them · `charts.py` the figures ·
-`bis.py` the BIS issuance client · `outcomes.py` and `cross_section.py` the two pre-registered tests · `run.py`, `run_outcome.py` and `run_cross_section.py` the entry points · `specs/` the grading rules, committed before each test ran · `tests/` the data layers, the score and the outcome test.
+`bis.py` the BIS issuance client · `outcomes.py`, `cross_section.py` and `currency.py` the three pre-registered tests · `run.py` and the three `run_*.py` entry points · `specs/` the grading rules, committed before each test ran · `tests/` the data layers, the score and the outcome test.

@@ -8,6 +8,7 @@ __pycache__/
 output/score_*.csv
 output/outcome.csv
 output/cross_section.csv
+output/currency.csv
 
 # Secrets. A FRED API key is optional; the open CSV endpoint needs none.
 .env
