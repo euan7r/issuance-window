@@ -9,12 +9,15 @@ fitted weights, nothing optimised against an outcome. The point is to write
 down the judgement explicitly enough that someone can disagree with a specific
 line of it.
 
-```
-python run.py          # fetch, score, check against history, draw the charts
-python run_outcome.py  # test the score against what issuers actually did
-python run_cross_section.py   # and whether it shuts in the same order every time
-python run_currency.py        # and whether issuers switch currency instead
-```
+**The short version.** The score describes the six episodes a desk would
+recognise, and it lines up with what EM issuers actually went on to do — a
+correlation of −0.35 with issuance over 143 quarters. Three further hypotheses
+were written down in advance, each with the rule that would count as failure,
+and all three failed. The simple measure works; the clever refinements add
+nothing. Every spec was committed before its test ran, and the specs are in the
+repository next to the results.
+
+Written by Euan Roberts. Data: FRED and the BIS, both free, no key required.
 
 ---
 
@@ -32,7 +35,7 @@ quarter's days scored shut correlates **−0.35** with year-on-year issuance. Th
 37 quarters with a shut run of ten days or more saw median issuance about **−18%**
 year on year, against **+19%** for the other 106.
 
-**One pre-registered hypothesis failed, and is reported as a failure.** I expected
+**The first refinement failed.** I expected
 *persistence* to matter — that a window which stays shut costs issuance while a
 brief violent one does not. It did not beat the plain count of shut days, and the
 spec written beforehand said to report that rather than reframe it.
@@ -56,7 +59,7 @@ up afterwards. Neither happened.
 of EM issuance to that date. Both are true, and the data has no monthly frequency
 to escape into.
 
-**Today, 8 December 2026:** 31.6, shut, on the EM series; 52.0, selective, on the
+**Today, 8 December 2026:** 31.6, shut, on the EM series; 54.9, selective, on the
 long-history series. They disagree, and the reason is below.
 
 ---
@@ -89,7 +92,7 @@ year.
 | | Score | Call | Spread level | Spread direction | Volatility | Rate stability |
 |---|---|---|---|---|---|---|
 | EM series | **31.6** | shut | 5.8 | 7.0 | 4.0 | 14.7 |
-| Long-history stand-in | **52.0** | selective | 22.5 | 10.8 | 4.0 | 14.7 |
+| Long-history stand-in | **54.9** | selective | 22.7 | 13.4 | 4.0 | 14.7 |
 
 The inputs behind it:
 
@@ -132,7 +135,7 @@ widening. For a borrower with flexibility, January reopening is the better
 trade.
 
 **The honest caveat on the headline number.** The two runs disagree today, and
-the disagreement is almost entirely the level component (5.8 against 22.5).
+the disagreement is almost entirely the level component (5.8 against 22.7).
 FRED only serves three years of the EM spread index, and those three years were
 unusually tight, so 190bp ranks in the 77th percentile of the little the EM run
 can see, while the same question asked of 36 years of US investment grade data
@@ -384,8 +387,14 @@ a repackaged spread chart. Measured, over the periods each run covers:
 
 ## Reproducing it
 
+Python 3.11 or newer. Five dependencies, all common ones; no scipy, because the
+only statistic that would have needed it is Spearman and that is written out as
+Pearson on ranks.
+
 ```
+python -m venv .venv && .venv/Scripts/activate   # or bin/activate on macOS, Linux
 pip install -r requirements.txt
+
 python run.py                 # uses the cache if it is under 12 hours old
 python run.py --refresh       # re-download everything from FRED
 python run_outcome.py         # the pre-registered outcome test, graded
@@ -396,7 +405,14 @@ python -m pytest tests --run-network     # also verifies every series ID is live
 ```
 
 `run.py` writes `output/score_em.csv`, `output/score_proxy.csv`,
-`output/episodes.csv` and the three charts, and prints today's call.
+`output/episodes.csv` and the three charts, and prints today's call. The three
+`run_*.py` scripts each grade their own spec and print the verdict, including
+when the verdict is a failure. Downloads are cached, so only the first run of a
+day touches the network.
+
+**The snapshot in "What it says now" is dated.** It is whatever the score read
+on 8 December 2026. Re-run `python run.py --refresh` for the current number; the
+source series are revised, so an old date can move slightly too.
 
 **Data.** Nine daily series from FRED, no API key needed (`fredgraph.csv`; an
 optional `FRED_API_KEY` is read from `.env` if present and never printed).
